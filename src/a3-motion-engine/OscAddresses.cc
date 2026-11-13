@@ -173,6 +173,7 @@ oscAddressesFrom (OscTruth const &truth)
   a.motionPointer = truth.pattern ("motion.pointer");
   a.channelSource = truth.pattern ("channel.source");
   a.stemdeckPresent = truth.pattern ("stemdeck.present");
+  a.stemdeckStereo = truth.pattern ("stemdeck.stereo");
 
   fillTable (truth, mixerChannelKeys, a.mixerChannel);
   fillTable (truth, mixerMasterKeys, a.mixerMaster);
@@ -184,7 +185,7 @@ juce::StringArray
 optionalOscAddressKeys ()
 {
   return { "stemdeck.ahead",   "prodj.live",       "motion.pointer",
-           "channel.source",   "stemdeck.present" };
+           "channel.source",   "stemdeck.present", "stemdeck.stereo" };
 }
 
 juce::StringArray

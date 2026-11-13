@@ -134,6 +134,18 @@ struct RecordingListener : public OscMessageHandler::Listener
     lastPresent = present;
   }
 
+  int stereoCalls = 0;
+  int lastStereoDeck = -1;
+  bool lastStereo = false;
+
+  void
+  onStemdeckStereo (int deck, bool stereo) override
+  {
+    ++stereoCalls;
+    lastStereoDeck = deck;
+    lastStereo = stereo;
+  }
+
   int liveCalls = 0;
   bool lastLive = false;
 
@@ -1191,6 +1203,30 @@ TEST (OscMessageHandler, ADeckBeingPresentReachesTheListener)
   handler.handleMessage (gone, 0);
   EXPECT_EQ (listener.presentCalls, 2);
   EXPECT_FALSE (listener.lastPresent);
+}
+
+TEST (OscMessageHandler, ADeckPlayingStereoReachesTheListener)
+{
+  HeightMapSphere heightMap;
+  MotionEngine engine (4, heightMap, offlineBackend ());
+  RecordingListener listener;
+  OscMessageHandler handler (engine, listener);
+  handler.setAddresses (oscAddressesFrom (madeUpOscTruth ()));
+  ASSERT_FALSE (madeUpAddresses ().stemdeckStereo.isEmpty ());
+
+  juce::OSCMessage stereo (
+      withDeckNumber (madeUpAddresses ().stemdeckStereo, 3));
+  stereo.addInt32 (1);
+  handler.handleMessage (stereo, 0);
+  EXPECT_EQ (listener.lastStereoDeck, 3);
+  EXPECT_TRUE (listener.lastStereo);
+
+  juce::OSCMessage bformat (
+      withDeckNumber (madeUpAddresses ().stemdeckStereo, 3));
+  bformat.addInt32 (0);
+  handler.handleMessage (bformat, 0);
+  EXPECT_EQ (listener.stereoCalls, 2);
+  EXPECT_FALSE (listener.lastStereo);
 }
 
 TEST (OscMessageHandler, DecksCAndDBeingPresentReachTheListener)

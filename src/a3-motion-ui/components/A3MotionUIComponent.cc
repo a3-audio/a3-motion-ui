@@ -7769,6 +7769,13 @@ A3MotionUIComponent::onStemdeckPresent (int deck, bool present)
 }
 
 void
+A3MotionUIComponent::onStemdeckStereo (int deck, bool stereo)
+{
+  _channelSources.setStereo (deck, stereo);
+  showChannelDecks ();
+}
+
+void
 A3MotionUIComponent::coreAnnounced (std::string const &bootId)
 {
   if (_channelSources.coreAnnounced (bootId))
@@ -7784,7 +7791,7 @@ A3MotionUIComponent::showChannelDecks ()
     {
       auto const c = static_cast<int> (channel);
       auto const source = _channelSources.source (c);
-      _engine.setChannelSource (channel, source);
+      _engine.setChannelSource (channel, _channelSources.sendingSource (c));
       text[channel] = _channelSources.faceText (c);
       absent[channel] = isDeck (source) && !_channelSources.isPresent (source);
     }

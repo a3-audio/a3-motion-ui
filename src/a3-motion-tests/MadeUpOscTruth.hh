@@ -48,7 +48,9 @@ madeUpOscTruth (juce::StringArray const &leaveOut = {})
         auto *entry = new juce::DynamicObject ();
         auto const perChannel = key.startsWith ("channel.");
         auto const suffix = perChannel ? "/{ch}"
-                            : key == "stemdeck.present" ? "/{deck}" : "";
+                            : key == "stemdeck.present" || key == "stemdeck.stereo"
+                                ? "/{deck}"
+                                : "";
         auto const pattern = key == "vu" ? juce::String ("/t/vu/{n}")
                                          : "/t/" + key + suffix;
         entry->setProperty ("pattern", pattern);

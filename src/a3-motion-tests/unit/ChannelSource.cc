@@ -240,3 +240,33 @@ TEST (ChannelSource, AnAnnouncementWithoutABootIdResetsNothing)
   EXPECT_FALSE (sources.coreAnnounced (""));
   EXPECT_EQ (sources.source (0), 1);
 }
+
+// A deck in stereo (StemDeck's Output: Stereo) plays through the channel's
+// analog strip at Core: the channel is moved by Motion as an analog one, and
+// still shows the deck.
+TEST (ChannelSource, AChannelOnAStereoDeckIsAnalogForSending)
+{
+  ChannelSources sources;
+  sources.setSource (0, 1);
+  sources.setPresent (1, true);
+  EXPECT_EQ (sources.sendingSource (0), 1) << "a deck is B-format until said";
+
+  sources.setStereo (1, true);
+  EXPECT_TRUE (sources.isStereo (1));
+  EXPECT_EQ (sources.sendingSource (0), analogSource);
+  EXPECT_EQ (sources.faceText (0), "DECK A");
+
+  sources.setStereo (1, false);
+  EXPECT_EQ (sources.sendingSource (0), 1);
+  sources.setStereo (5, true);
+  EXPECT_FALSE (sources.isStereo (5));
+}
+
+TEST (ChannelSource, ANewCoreForgetsWhichDecksAreStereo)
+{
+  ChannelSources sources;
+  EXPECT_FALSE (sources.coreAnnounced ("boot-1"));
+  sources.setStereo (2, true);
+  EXPECT_TRUE (sources.coreAnnounced ("boot-2"));
+  EXPECT_FALSE (sources.isStereo (2));
+}
