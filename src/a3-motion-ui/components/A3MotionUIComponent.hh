@@ -149,6 +149,7 @@ public:
   void onRemotePointer (int phase, float x, float y) override;
   void onChannelSource (int channel, int source) override;
   void onStemdeckPresent (int deck, bool present) override;
+  void onStemdeckStereo (int deck, bool stereo) override;
 
 public:
   /** Core announced itself with this boot id. A new Core has not said

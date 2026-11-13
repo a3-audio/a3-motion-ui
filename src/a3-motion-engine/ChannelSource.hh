@@ -31,7 +31,9 @@ namespace a3
  *  deck k, 1 = A ... 4 = D); Core sends it to the desk and to Motion alike.
  *
  *  Motion places sound only for an analog channel: a deck's stems are placed
- *  by Core, so a deck channel sends no position, 3D, FREQ or Q. */
+ *  by Core, so a deck channel sends no position, 3D, FREQ or Q -- unless the
+ *  deck plays stereo (`stemdeck.stereo`): its pair runs through the channel's
+ *  analog strip, and the channel is moved as an analog one. */
 constexpr int analogSource = 0;
 
 /** The truth's `stemdeck.present` deck range (1..4, A..D). A wire value outside
@@ -105,6 +107,33 @@ public:
            && _present[static_cast<std::size_t> (deck - 1)];
   }
 
+  /** `deck` is 1-based. True while Core reports the deck in stereo
+   *  (`stemdeck.stereo`): one stereo pair that plays through the channel's
+   *  analog strip at Core. A deck is B-format until Core says so. */
+  void
+  setStereo (int deck, bool stereo)
+  {
+    if (deck >= 1 && deck <= maxDecks)
+      _stereo[static_cast<std::size_t> (deck - 1)] = stereo;
+  }
+
+  bool
+  isStereo (int deck) const
+  {
+    return deck >= 1 && deck <= maxDecks
+           && _stereo[static_cast<std::size_t> (deck - 1)];
+  }
+
+  /** The source as the engine's sending treats it: a channel on a stereo
+   *  deck is analog there -- Motion moves it, and its face still shows the
+   *  deck. */
+  int
+  sendingSource (int channel) const
+  {
+    auto const s = source (channel);
+    return isDeck (s) && isStereo (s) ? analogSource : s;
+  }
+
   std::string
   faceText (int channel) const
   {
@@ -131,6 +160,7 @@ public:
 
     _source.fill (analogSource);
     _present.fill (false);
+    _stereo.fill (false);
     return true;
   }
 
@@ -143,6 +173,7 @@ private:
 
   std::array<int, numSourceChannels> _source{};
   std::array<bool, maxDecks> _present{};
+  std::array<bool, maxDecks> _stereo{};
   std::string _bootId;
 };
 

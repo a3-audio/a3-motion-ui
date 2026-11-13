@@ -122,6 +122,7 @@ struct OscAddresses
   /** Engine mode: deck k's hello is fresh, `/stemdeck/{deck}/present i`.
    *  Optional; with it empty no deck is ever present. */
   juce::String stemdeckPresent;
+  juce::String stemdeckStereo;
 };
 
 /** Whether juce::OSCMessage will accept this as an address.

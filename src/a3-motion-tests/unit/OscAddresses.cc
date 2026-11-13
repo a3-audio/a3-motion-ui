@@ -222,6 +222,18 @@ TEST (OscAddresses, TheDecksWordsAreOptional)
   EXPECT_TRUE (optionalOscAddressKeys ().contains ("stemdeck.present"));
 }
 
+// Which decks play stereo arrived later still: a truth without the word
+// leaves every deck channel placed by Core, as before.
+TEST (OscAddresses, TheStereoDecksWordIsOptional)
+{
+  EXPECT_EQ (oscAddressesFrom (madeUpOscTruth ()).stemdeckStereo,
+             "/t/stemdeck.stereo/{deck}");
+  auto const without = madeUpOscTruth ({ "stemdeck.stereo" });
+  EXPECT_TRUE (oscAddressesFrom (without).stemdeckStereo.isEmpty ());
+  EXPECT_FALSE (missingOscKeys (without).contains ("stemdeck.stereo"));
+  EXPECT_TRUE (optionalOscAddressKeys ().contains ("stemdeck.stereo"));
+}
+
 TEST (OscAddresses, ADeckNumberReplacesItsPlaceholder)
 {
   EXPECT_EQ (withDeckNumber ("/stemdeck/{deck}/present", 2),

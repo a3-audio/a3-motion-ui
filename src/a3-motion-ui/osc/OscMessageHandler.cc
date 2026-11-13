@@ -189,6 +189,15 @@ OscMessageHandler::routeDeckWords (juce::String const &address,
         return true;
       }
 
+  for (int deck = 1; deck <= maxDecks; ++deck)
+    if (_addresses.stemdeckStereo.isNotEmpty ()
+        && address == withDeckNumber (_addresses.stemdeckStereo, deck))
+      {
+        if (value)
+          _listener.onStemdeckStereo (deck, *value != 0);
+        return true;
+      }
+
   return false;
 }
 

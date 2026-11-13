@@ -158,6 +158,7 @@ public:
 
     /** Engine mode: deck `deck` (1 = A) is present or not. */
     virtual void onStemdeckPresent (int /*deck*/, bool /*present*/) {}
+    virtual void onStemdeckStereo (int /*deck*/, bool /*stereo*/) {}
   };
 
   OscMessageHandler (MotionEngine &engine, Listener &listener);
