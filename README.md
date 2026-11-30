@@ -20,6 +20,25 @@ submodule of a3-motion.
 **For developers: [ARCHITECTURE.md](ARCHITECTURE.md)** explains the build, the
 tests and the code.
 
+## Install from the A³ apt archive
+
+The package `a3-motion-ui` installs the Motion UI, which runs as the user service `a3-motion.service`. Add the signed archive once (suite `forky`: Debian testing, amd64; `trixie`: Debian 13 or Raspberry Pi OS, arm64), then install:
+
+```sh
+SUITE=forky   # or trixie
+wget -qO- https://a3-audio.github.io/a3-system/KEY.gpg | sudo gpg --dearmor -o /usr/share/keyrings/a3-audio.gpg
+sudo tee /etc/apt/sources.list.d/a3-audio.sources >/dev/null <<EOF
+Types: deb
+URIs: https://a3-audio.github.io/a3-system
+Suites: $SUITE
+Components: main
+Signed-By: /usr/share/keyrings/a3-audio.gpg
+EOF
+sudo apt update && sudo apt install a3-motion-ui
+```
+
+More: [installing A³](https://a3-audio.github.io/a3-doc/configuration/install.html).
+
 ## Dependencies
 
 On Debian:
